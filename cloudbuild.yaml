@@ -1,0 +1,49 @@
+timeout: 3600s
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+  env:
+  - "TF_VAR_project=education-alyvusal"
+
+steps:
+- id: 'tf init'
+  name: 'hashicorp/terraform:1.10.3'
+  timeout: 240s
+  env:
+  - "TF_IN_AUTOMATION=true"
+  - "TF_CLI_ARGS=-no-color -input=false -chdir=terraform"
+  entrypoint: 'terraform'
+  args:
+  - init
+  - -backend-config=backend.config
+
+- id: 'tf validate'
+  name: 'hashicorp/terraform:1.10.3'
+  timeout: 240s
+  env:
+  - "TF_IN_AUTOMATION=true"
+  - "TF_CLI_ARGS=-no-color -chdir=terraform"
+  entrypoint: 'terraform'
+  args:
+  - validate
+
+- id: 'tf plan'
+  name: 'hashicorp/terraform:1.10.3'
+  env:
+  - "TF_IN_AUTOMATION=true"
+  - "TF_CLI_ARGS=-no-color -input=false -chdir=terraform"
+  entrypoint: 'terraform'
+  args:
+  - plan
+  - -out
+  - tfplan
+
+- id: 'tf apply'
+  name: 'hashicorp/terraform:1.10.3'
+  entrypoint: 'terraform'
+  env:
+  - "TF_IN_AUTOMATION=true"
+  - "TF_CLI_ARGS=-no-color -input=false -chdir=terraform"
+  args:
+  - apply
+  - tfplan

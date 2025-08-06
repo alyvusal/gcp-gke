@@ -1,0 +1,8 @@
+apiVersion: snapshot.storage.k8s.io/v1
+kind: VolumeSnapshot
+metadata:
+  name: volume-snapshot
+spec:
+  volumeSnapshotClassName: csi-gcp-filestore
+  source:
+    persistentVolumeClaimName: filestore-pvc
